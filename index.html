@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故宮活動經費試算</title>
+<meta name="claude:search" content="A budget calculator for a one-day museum bus trip: change the number of participants, staff and drivers and the unit prices, and income, expenses and balance update live. A palace-red header with an illustrated palace roof and tour bus shows the balance in large type, followed by ledgers for lunch, bus, insurance, radios, printing and a driver's lunch box, plus a copyable summary. Like an event budget worksheet or reimbursement calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly money tool for an event 核銷 — clear figures, a little festive
+   IDEA: a museum day-trip ticket: palace wall red, glazed-tile green roofs, gold trim
+   PICTURE: palace hall with a tour bus parked out front, beside the live balance in huge type
+   COLOUR and TYPE: wall red #a3211c, tile green #1f6b5a, gold #f2b84b; Sofia Sans Condensed figures, Noto Serif TC title, Noto Sans TC text
+   LAYOUT: red ticket header (title, picture, balance, 3 group cards), people steppers, expense/income ledgers, copy summary */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#140c0a);--card:light-dark(#fff,#1f1512);--ink:light-dark(#23150f,#f6ece2);--mut:light-dark(#7a685e,#b3a296);--line:light-dark(#eee3d8,#33241f);--wall:light-dark(#a3211c,#6e1612);--tile:light-dark(#1f6b5a,#3f9c84);--gold:#f2b84b;--neg:light-dark(#c62a1f,#ff7a63);--soft:light-dark(#f6efe6,#2a1d19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.num{font-family:"Sofia Sans Condensed","Noto Sans TC",sans-serif;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--wall);color:#fff7ea;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 26px)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{font:900 clamp(30px,5.4vw,46px)/1.08 "Noto Serif TC",serif;margin:0;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.chips span{border:1px solid rgba(255,247,234,.35);border-radius:99px;padding:3px 12px;font-size:14px;white-space:nowrap}
+.big{font-size:clamp(68px,13vw,132px);line-height:.92;letter-spacing:-.01em}
+.big.neg{color:var(--gold)}
+.biglbl{font-size:15px;opacity:.85;margin-top:8px}
+.art{width:100%;height:auto;display:block;max-height:300px}
+.bus{animation:roll 1.4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes roll{from{transform:translateX(-140px)}to{transform:none}}
+.bar{display:flex;height:16px;margin:26px 0 10px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.22)}
+.bar i{display:block;height:100%;transition:width .4s}
+.bar .in{background:#fff7ea}.bar .gap{background:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;opacity:.92}
+.legend b{font-weight:700}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:24px 0 12px}
+.gcard{background:rgba(0,0,0,.18);border-radius:12px;padding:14px 16px}
+.gcard h3{margin:0 0 8px;font:700 15px/1.3 "Noto Sans TC",sans-serif}
+.gcard .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gcard small{display:block;font-size:13px;opacity:.75}
+.gcard .num{font-size:24px}
+.gcard .neg{color:var(--gold)}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.art{max-height:200px;margin:0 auto}}
+</style>
+<section class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>故宮活動經費試算</h1>
+        <div class="chips"><span>12/13（日）</span><span>竹工 → 振聲 → 故宮</span><span id="chipPeople"></span></div>
+        <div class="num big" id="bal"></div>
+        <div class="biglbl" id="ballbl"></div>
+      </div>
+      <svg class="art" viewBox="0 0 360 240" role="img" aria-label="宮殿和遊覽車插圖">
+        <defs>
+          <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a73"/><stop offset="1" stop-color="#16503f"/></linearGradient>
+          <linearGradient id="wallg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeccb"/><stop offset="1" stop-color="#e9d3a4"/></linearGradient>
+        </defs>
+        <ellipse cx="180" cy="214" rx="176" ry="14" fill="rgba(0,0,0,.18)"/>
+        <rect x="40" y="168" width="280" height="22" rx="2" fill="#f4e7cf"/>
+        <rect x="40" y="186" width="280" height="6" fill="rgba(0,0,0,.12)"/>
+        <rect x="70" y="112" width="220" height="58" fill="url(#wallg)"/>
+        <g fill="#b8261f"><rect x="84" y="112" width="10" height="58"/><rect x="128" y="112" width="10" height="58"/><rect x="222" y="112" width="10" height="58"/><rect x="266" y="112" width="10" height="58"/></g>
+        <rect x="160" y="130" width="40" height="40" rx="3" fill="#8e1c17"/>
+        <path d="M14 112 Q60 104 92 84 H268 Q300 104 346 112 Q300 114 280 120 H80 Q60 114 14 112Z" fill="url(#roof)"/>
+        <path d="M80 120 H280 L276 124 H84Z" fill="#f2b84b"/>
+        <rect x="104" y="64" width="152" height="22" fill="url(#wallg)"/>
+        <path d="M70 66 Q104 60 124 42 H236 Q256 60 290 66 Q258 68 246 72 H114 Q102 68 70 66Z" fill="url(#roof)"/>
+        <path d="M124 42 H236" stroke="#f2b84b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="122" cy="40" r="4" fill="#f2b84b"/><circle cx="238" cy="40" r="4" fill="#f2b84b"/>
+        <path d="M14 112 l-4 -8 M346 112 l4 -8 M70 66 l-4 -8 M290 66 l4 -8" stroke="#f2b84b" stroke-width="3" stroke-linecap="round"/>
+        <g class="bus" transform="translate(0 0)">
+          <rect x="196" y="176" width="134" height="40" rx="9" fill="#fff7ea"/>
+          <rect x="196" y="200" width="134" height="7" fill="#f2b84b"/>
+          <g fill="#2b3c48"><rect x="204" y="183" width="20" height="13" rx="2"/><rect x="228" y="183" width="20" height="13" rx="2"/><rect x="252" y="183" width="20" height="13" rx="2"/><rect x="276" y="183" width="20" height="13" rx="2"/><rect x="302" y="183" width="22" height="19" rx="3"/></g>
+          <g><circle cx="220" cy="217" r="9" fill="#1d1d1d"/><circle cx="220" cy="217" r="3.5" fill="#ccc"/><circle cx="304" cy="217" r="9" fill="#1d1d1d"/><circle cx="304" cy="217" r="3.5" fill="#ccc"/></g>
+        </g>
+      </svg>
+    </div>
+    <div class="bar" aria-hidden="true"><i class="in" id="barIn"></i><i class="gap" id="barGap"></i></div>
+    <div class="legend" id="legend"></div>
+    <div class="split" id="split"></div>
+  </div>
+</section>
+
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.step label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);font-size:22px;cursor:pointer}
+.stepper button:active{background:var(--gold)}
+.stepper input{width:100%;height:44px;text-align:center;font:800 28px "Sofia Sans Condensed",sans-serif;border:0;background:transparent;color:var(--ink)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>人數</h2>
+    <p class="sub">工作人員裡用對講機的人數可以另外調（目前 6 人中 5 人用）</p>
+    <div class="people" id="people"></div>
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(12px,2.5vw,22px)}
+.panel h2{display:flex;align-items:center;gap:10px}
+.panel h2::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--neg)}
+.panel.inc h2::before{background:var(--tile)}
+.grp{font-size:13px;font-weight:700;color:var(--mut);padding:14px 0 4px;border-bottom:2px solid var(--line)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px 82px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li .nm small{display:block;font-size:12px;color:var(--mut)}
+.li .q{text-align:right;color:var(--mut);white-space:nowrap}
+.li .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.li .fix{text-align:right;color:var(--mut)}
+.li.off{opacity:.45}
+.price{width:100%;height:40px;text-align:right;font:600 16px "Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--soft);color:var(--ink)}
+.li input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin:0 6px 0 0;accent-color:var(--tile)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px}
+.tot .num{font-size:30px}
+@media(max-width:600px){.li{grid-template-columns:minmax(0,1fr) 78px 38px 70px;gap:6px;font-size:14px}}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap cols">
+    <div class="panel">
+      <h2>支出</h2>
+      <p class="sub">「每人」會乘人數；固定項目只算一次（算在學員）</p>
+      <div id="expList"></div>
+      <div class="tot"><span>支出合計</span><span class="num" id="expTot"></span></div>
+    </div>
+    <div class="panel inc">
+      <h2>收入（申請的錢）</h2>
+      <p class="sub">工作人員和司機沒有收入；教師 5000 預設不算，可勾選加入</p>
+      <div id="incList"></div>
+      <div class="tot"><span>收入合計</span><span class="num" id="incTot"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--wall);color:#fff7ea;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.7 "Noto Sans TC",ui-monospace,monospace;white-space:pre-wrap;margin:14px 0 0}
+#msg{font-size:14px;color:var(--tile);font-weight:700}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>算式摘要</h2>
+    <p class="sub">核銷或傳群組時直接複製</p>
+    <div class="tools"><button class="btn" id="copy">複製摘要</button><button class="btn ghost" id="reset">還原原始數字</button><span id="msg" role="status"></span></div>
+    <pre id="sum"></pre>
+  </div>
+</section>
+
+<script>
+{
+const PEOPLE=[{k:'S',n:'學員人數'},{k:'T',n:'工作人員人數'},{k:'R',n:'工作人員用對講機'},{k:'D',n:'司機人數'}];
+const DEF={S:14,T:6,R:5,D:1,
+ exp:[
+  {n:'對講機',p:50,m:'pp',staff:'R'},
+  {n:'午餐',p:200,m:'pp',staff:'T'},
+  {n:'遊覽車',p:15000,m:'fix'},
+  {n:'保險',p:35,m:'pp',staff:'T'},
+  {n:'印刷（紅布條）',p:339,m:'fix'},
+  {n:'主機',p:150,m:'fix'}],
+ drv:[{n:'額外餐盒',p:200,m:'pp'}],
+ inc:[
+  {n:'參加費',p:450,m:'pp',on:true},
+  {n:'遊覽車補助',p:8000,m:'fix',on:true},
+  {n:'對講機',p:50,m:'pp',on:true},
+  {n:'主機',p:150,m:'fix',on:true},
+  {n:'印刷（紅布條）',p:339,m:'fix',on:true},
+  {n:'教師',p:5000,m:'fix',on:false,opt:true}]};
+const KEY='palace-budget-v2';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let st=clone(DEF);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.exp&&s.inc&&s.drv)st=s}catch(e){}
+const $=id=>document.getElementById(id);
+const fp=n=>Math.abs(n).toLocaleString('zh-TW');
+const f=n=>(n<0?'−':'')+'$'+fp(n);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+$('people').innerHTML=PEOPLE.map(p=>`<div class="step"><label for="${p.k}">${p.n}</label><div class="stepper"><button data-t="${p.k}" data-d="-1" aria-label="${p.n}減一">−</button><input id="${p.k}" type="number" min="0" inputmode="numeric"><button data-t="${p.k}" data-d="1" aria-label="${p.n}加一">+</button></div></div>`).join('');
+
+function calc(){
+  const sum=a=>a.reduce((t,x)=>t+x.v,0);
+  const eS=st.exp.map(x=>{const q=x.m==='pp'?st.S:1;return {...x,q,v:x.p*q}});
+  const eT=st.exp.filter(x=>x.staff).map(x=>{const q=st[x.staff];return {...x,q,v:x.p*q}});
+  const eD=st.drv.map(x=>({...x,q:st.D,v:x.p*st.D}));
+  const iS=st.inc.map(x=>{const q=x.m==='pp'?st.S:1;return {...x,q,v:x.on?x.p*q:0}});
+  return {eS,eT,eD,iS,expS:sum(eS),expT:sum(eT),expD:sum(eD),incS:sum(iS)};
+}
+
+const li=(x,l,i,edit)=>{
+  const chk=x.opt?`<input type="checkbox" data-l="${l}" data-i="${i}" ${x.on?'checked':''} aria-label="計入${x.n}">`:'';
+  const pr=edit?`<input class="price" type="number" min="0" inputmode="numeric" data-l="${l}" data-i="${i}" value="${x.p}" aria-label="${x.n}單價">`:`<span class="fix">${fp(x.p)}</span>`;
+  const tag=x.m==='pp'?(x.staff==='R'&&!edit?'用對講機的人':'每人'):'固定金額';
+  return `<div class="li${x.opt&&!x.on?' off':''}"><div class="nm">${chk}${x.n}<small>${tag}</small></div>${pr}<span class="q">${x.m==='pp'?'×'+x.q:'—'}</span><span class="v">${f(x.v)}</span></div>`;
+};
+
+function render(full){
+  const c=calc();
+  const exp=c.expS+c.expT+c.expD, inc=c.incS, bal=inc-exp;
+  $('chipPeople').textContent=`學員 ${st.S} · 工作人員 ${st.T} · 司機 ${st.D}`;
+  $('bal').textContent=f(bal);
+  $('bal').className='num big'+(bal<0?' neg':'');
+  $('ballbl').textContent=bal<0?'總餘額：不夠的錢（收入 − 支出）':'總餘額：剩下的錢（收入 − 支出）';
+  const mx=Math.max(exp,inc,1);
+  $('barIn').style.width=(Math.min(inc,exp)/mx*100)+'%';
+  $('barGap').style.width=(Math.abs(exp-inc)/mx*100)+'%';
+  $('legend').innerHTML=`<span><i style="background:#fff7ea"></i>收入 <b>${f(inc)}</b></span><span><i style="background:var(--gold)"></i>${bal<0?'缺口':'結餘'} <b>${f(Math.abs(bal))}</b></span><span>支出共 <b>${f(exp)}</b></span>`;
+  const card=(t,i,e)=>{const b=i-e;return `<div class="gcard"><h3>${t}</h3><div class="row3"><div><small>收入</small><span class="num">${f(i)}</span></div><div><small>支出</small><span class="num">${f(e)}</span></div><div><small>餘額</small><span class="num${b<0?' neg':''}">${f(b)}</span></div></div></div>`};
+  $('split').innerHTML=card(`學員 ${st.S} 人`,c.incS,c.expS)+card(`工作人員 ${st.T} 人`,0,c.expT)+card(`司機 ${st.D} 人`,0,c.expD);
+
+  if(full){
+    $('expList').innerHTML=`<div class="grp">學員 ${st.S} 人</div>`+c.eS.map((x,i)=>li(x,'exp',i,true)).join('')
+      +`<div class="grp">工作人員 ${st.T} 人（單價同上）</div>`+c.eT.map(x=>li(x,'',0,false)).join('')
+      +`<div class="grp">司機 ${st.D} 人</div>`+c.eD.map((x,i)=>li(x,'drv',i,true)).join('');
+    $('incList').innerHTML=`<div class="grp">學員 ${st.S} 人</div>`+c.iS.map((x,i)=>li(x,'inc',i,true)).join('')
+      +`<div class="grp">工作人員、司機：無收入</div>`;
+  }else{
+    const er=[...document.querySelectorAll('#expList .li')];
+    [...c.eS,...c.eT,...c.eD].forEach((x,i)=>{const r=er[i];if(!r)return;r.querySelector('.v').textContent=f(x.v);const fx=r.querySelector('.fix');if(fx)fx.textContent=fp(x.p)});
+    const ir=[...document.querySelectorAll('#incList .li')];
+    c.iS.forEach((x,i)=>{const r=ir[i];if(!r)return;r.querySelector('.v').textContent=f(x.v);r.classList.toggle('off',!!x.opt&&!x.on)});
+  }
+  $('expTot').textContent=f(exp);
+  $('incTot').textContent=f(inc);
+
+  const terms=a=>a.filter(x=>x.on!==false).map(x=>x.m==='pp'?`${x.p}×${x.q}`:`${x.p}`).join('+');
+  const named=a=>a.map(x=>`${x.n}${x.p}×${x.q}`).join('+');
+  const t=st.inc.find(x=>x.opt);
+  $('sum').textContent=
+`【故宮活動經費】
+${st.S} 學員
+總支出：${terms(c.eS)} = ${fp(c.expS)}
+申請收入：${terms(c.iS)} = ${fp(c.incS)}
+學員餘額：${f(c.incS-c.expS)}
+
+工作人員 ${st.T} 人
+收入：0
+支出：${named(c.eT)} = ${fp(c.expT)}
+
+司機 ${st.D} 人
+收入：0
+支出：${named(c.eD)} = ${fp(c.expD)}
+
+總收入 ${fp(inc)}，總支出 ${fp(exp)}
+總餘額：${f(bal)}${t&&!t.on?`\n（教師 ${fp(t.p)} 未計入）`:''}`;
+  save();
+}
+
+const sync=()=>PEOPLE.forEach(p=>$(p.k).value=st[p.k]);
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(PEOPLE.some(p=>p.k===el.id)){st[el.id]=Math.max(0,parseInt(el.value)||0);render(true);return}
+  if(el.classList.contains('price')){st[el.dataset.l][+el.dataset.i].p=Math.max(0,parseFloat(el.value)||0);render(false);return}
+  if(el.type==='checkbox'){st[el.dataset.l][+el.dataset.i].on=el.checked;render(false)}
+});
+$('people').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.dataset.t;st[k]=Math.max(0,st[k]+(+b.dataset.d));$(k).value=st[k];render(true);
+});
+$('reset').addEventListener('click',()=>{st=clone(DEF);sync();render(true);$('msg').textContent='已還原'});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('sum').textContent);$('msg').textContent='已複製 ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('sum'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('msg').textContent='已選取，請長按複製'}
+});
+sync();render(true);
+}
+</script>
+</body>
+</html>
