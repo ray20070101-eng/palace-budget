@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>故宮活動經費試算</title>
-<meta name="claude:search" content="A budget calculator for a one-day museum bus trip: change the number of participants, staff and drivers and the unit prices, and income, expenses and balance update live. A palace-red header with an illustrated palace roof and tour bus shows the balance in large type, followed by ledgers for lunch, bus, insurance, radios, printing and a driver's lunch box, plus a copyable summary. Like an event budget worksheet or reimbursement calculator.">
+<meta name="claude:search" content="A budget calculator for a one-day museum bus trip: change the number of participants, staff and drivers and the unit prices, and income, expenses and balance update live. A palace-red header with an illustrated palace roof and tour bus shows the balance in large type, followed by ledgers for lunch, bus, insurance, radios, printing, postcards and a driver's lunch box, plus a copyable summary. Like an event budget worksheet or reimbursement calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -176,7 +176,8 @@ const DEF={S:19,T:5,R:1,D:1,
   {n:'遊覽車',p:15000,m:'fix'},
   {n:'保險',p:35,m:'pp',staff:'T'},
   {n:'印刷（紅布條）',p:339,m:'fix'},
-  {n:'主機',p:150,m:'fix'}],
+  {n:'主機',p:150,m:'fix'},
+  {n:'故宮明信片',p:305,m:'fix'}],
  drv:[{n:'額外餐盒',p:200,m:'pp'}],
  inc:[
   {n:'參加費',p:450,m:'pp',on:true},
@@ -185,7 +186,7 @@ const DEF={S:19,T:5,R:1,D:1,
   {n:'主機',p:150,m:'fix',on:true},
   {n:'印刷（紅布條）',p:339,m:'fix',on:true},
   {n:'教師',p:5000,m:'fix',on:false,opt:true}]};
-const KEY='palace-budget-v3';
+const KEY='palace-budget-v4';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.exp&&s.inc&&s.drv)st=s}catch(e){}
