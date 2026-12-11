@@ -109,7 +109,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <section class="band">
   <div class="wrap">
     <h2>人數</h2>
-    <p class="sub">工作人員裡用對講機的人數可以另外調（目前 6 人中 5 人用）</p>
+    <p class="sub">工作人員裡用對講機的人數可以另外調（目前 5 人中 1 人用）</p>
     <div class="people" id="people"></div>
   </div>
 </section>
@@ -169,7 +169,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:12px;paddi
 <script>
 {
 const PEOPLE=[{k:'S',n:'學員人數'},{k:'T',n:'工作人員人數'},{k:'R',n:'工作人員用對講機'},{k:'D',n:'司機人數'}];
-const DEF={S:14,T:6,R:5,D:1,
+const DEF={S:19,T:5,R:1,D:1,
  exp:[
   {n:'對講機',p:50,m:'pp',staff:'R'},
   {n:'午餐',p:200,m:'pp',staff:'T'},
@@ -185,7 +185,7 @@ const DEF={S:14,T:6,R:5,D:1,
   {n:'主機',p:150,m:'fix',on:true},
   {n:'印刷（紅布條）',p:339,m:'fix',on:true},
   {n:'教師',p:5000,m:'fix',on:false,opt:true}]};
-const KEY='palace-budget-v2';
+const KEY='palace-budget-v3';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.exp&&s.inc&&s.drv)st=s}catch(e){}
